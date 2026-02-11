@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>I'm Sorry!</title>
+
+  <!-- iOS Fullscreen / Web App -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="I'm Sorry" />
+
+  <!-- Optional: nicer script font (loads on GitHub Pages) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bgA:#fff5ef;
+      --bgB:#fff8fb;
+      --bgC:#f3efff;
+      --card:#f7f3ee;
+      --panel:#ffffff;
+      --shadow: rgba(0,0,0,.16);
+      --shadow2: rgba(0,0,0,.10);
+      --text:#5a4c4c;
+      --muted: rgba(90,76,76,.75);
+
+      --btnA:#e9c2d3;
+      --btnB:#cbbde9;
+      --btnText:#3f2f35;
+
+      --bar1A:#f6d6cf;
+      --bar1B:#f7c5b5;
+
+      --bar2A:#efd5f0;
+      --bar2B:#f0c3e7;
+
+      --bar3A:#dcd7fb;
+      --bar3B:#c9c1fb;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100svh;
+      display:grid;
+      place-items:center;
+      font-family: "Nunito", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      overflow: visible; /* keep heart visible */
+      padding:16px;
+      background:
+        radial-gradient(900px 520px at 25% 15%, rgba(255, 182, 193, .35), transparent 65%),
+        radial-gradient(900px 520px at 80% 20%, rgba(211, 196, 255, .35), transparent 65% compter 62%),
+        radial-gradient(900px 520px at 70% 85%, rgba(255, 214, 231, .40), transparent 70%),
+        linear-gradient(180deg, var(--bgB), var(--bgA));
+    }
+
+    /* Floating hearts */
+    #heartsLayer{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:9999;
+      filter: blur(.15px);
+    }
+    .heart{
+      position:absolute;
+      bottom:-48px;
+      font-size:30px;
+      opacity:.55;
+      animation: floatUp var(--dur) linear forwards;
+      transform: translateX(0) scale(var(--scale)) rotate(var(--rot));
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp{
+      0%   { transform: translate(var(--x), 0) scale(var(--scale)) rotate(var(--rot)); opacity:0; }
+      12%  { opacity:.65; }
+      100% { transform: translate(calc(var(--x) + var(--drift)), calc(-1 * var(--rise))) scale(var(--scale)) rotate(calc(var(--rot) + 40deg)); opacity:0; }
+    }
+
+    /* Screen container */
+    .screen { display:none; width:100%; }
+    .screen.active { display:block; }
+
+    /* Pillow card */
+    .pillow{
+      width:min(760px, 95vw);
+      border-radius:38px;
+      background: linear-gradient(180deg, #f9f6f2, var(--card));
+      box-shadow:
+        0 22px 65px var(--shadow),
+        inset 0 10px 20px rgba(255,255,255,.65),
+        inset 0 -12px 22px rgba(0,0,0,.06);
+      padding:26px 22px 22px;
+      position:relative;
+      z-index:2;
+    }
+
+    .inner{
+      border-radius:28px;
+      padding:20px;
+      box-shadow:
+        inset 0 10px 20px rgba(255,255,255,.9),
+        inset 0 -10px 22px rgba(0,0,0,.06);
+      background: rgba(255,255,255,.35);
+    }
+
+    /* Top gif panel */
+    .gifPanel{
+      width:min(520px, 92%);
+      margin: 0 auto 14px;
+      height: 190px;
+      border-radius:26px;
+      background: linear-gradient(180deg, rgba(255,255,255,.90), rgba(240,234,255,.95));
+      box-shadow:
+        0 14px 36px var(--shadow2),
+        inset 0 10px 20px rgba(255,255,255,.9),
+        inset 0 -10px 18px rgba(0,0,0,.06);
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .gifPanel .miniHeart{
+      position:absolute;
+      top:14px;
+      width:14px; height:14px;
+      background:#ffb7cf;
+      transform: rotate(45deg);
+      border-radius:3px;
+      opacity:.85;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.12));
+    }
+    .gifPanel .miniHeart:before,
+    .gifPanel .miniHeart:after{
+      content:"";
+      position:absolute;
+      width:14px; height:14px;
+      background:#ffb7cf;
+      border-radius:50%;
+    }
+    .gifPanel .miniHeart:before{ left:-7px; top:0; }
+    .gifPanel .miniHeart:after{ top:-7px; left:0; }
+    .gifPanel .miniHeart.left{ left:40%; background:#ffb7cf; }
+    .gifPanel .miniHeart.right{ right:40%; background:#cbbde9; }
+    .gifPanel .miniHeart.right,
+    .gifPanel .miniHeart.right:before,
+    .gifPanel .miniHeart.right:after{ background:#cbbde9; }
+
+    .gif{
+      width:150px;
+      height:auto;
+      image-rendering:auto;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.12));
+    }
+
+    /* Typography */
+    .scriptTitle{
+      font-family: "Dancing Script", cursive;
+      font-weight: 700;
+      font-size: clamp(36px, 5vw, 56px);
+      margin: 6px 0 6px;
+      letter-spacing: .2px;
+    }
+    .scriptMid{
+      font-family: "Dancing Script", cursive;
+      font-weight: 700;
+      font-size: clamp(30px, 4.5vw, 44px);
+      margin: 10px 0 6px;
+    }
+    .bodyText{
+      font-size: clamp(16px, 2.6vw, 20px);
+      line-height: 1.45;
+      color: var(--muted);
+      margin: 0 0 12px;
+      text-align:center;
+    }
+
+    /* Buttons */
+    .btnRow{
+      display:flex;
+      justify-content:center;
+      margin-top: 8px;
+    }
+    .pillBtn{
+      border:none;
+      cursor:pointer;
+      padding: 14px 22px;
+      min-width: 220px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--btnText);
+      background: linear-gradient(180deg, var(--btnA), var(--btnB));
+      box-shadow:
+        0 16px 38px rgba(0,0,0,.18),
+        inset 0 10px 20px rgba(255,255,255,.65),
+        inset 0 -10px 18px rgba(0,0,0,.06);
+      transition: transform .12s ease;
+    }
+    .pillBtn:active{ transform: translateY(1px) scale(.99); }
+    .pillBtn .icon{ margin-left: 8px; }
+
+    /* Page 3 bars */
+    .hint{
+      text-align:center;
+      font-size: 15px;
+      color: rgba(90,76,76,.6);
+      margin: 0 0 14px;
+    }
+    .tapBar{
+      width:min(560px, 95%);
+      margin: 18px auto;
+      border-radius: 26px;
+      padding: 0;
+      position: relative;
+      box-shadow:
+        0 16px 40px rgba(0,0,0,.16),
+        inset 0 10px 20px rgba(255,255,255,.7),
+        inset 0 -10px 18px rgba(0,0,0,.05);
+      overflow:hidden;
+    }
+    .tapBar button{
+      all: unset;
+      display:block;
+      width:100%;
+      padding: 22px 18px;
+      text-align:center;
+      cursor:pointer;
+      font-size: clamp(16px, 2.8vw, 20px);
+      font-weight: 700;
+      color: rgba(90,76,76,.78);
+    }
+    .tapBar .barHeart{
+      position:absolute;
+      top:-14px;
+      left:50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 28px; height:28px;
+      background:#ffb7cf;
+      border-radius:6px;
+      
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.14));
+      z-index:2;
+    }
+    .tapBar .barHeart:before,
+    .tapBar .barHeart:after{
+      content:"";
+      position:absolute;
+      width:28px; height:28px;
+      background:#ffb7cf;
+      border-radius:50%;
+    }
+    .tapBar .barHeart:before{ left:-14px; top:0; }
+    .tapBar .barHeart:after{ top:-14px; left:0; }
+
+    .tapBar[data-theme="1"]{ background: linear-gradient(180deg, var(--bar1A), var(--bar1B)); }
+    .tapBar[data-theme="2"]{ background: linear-gradient(180deg, var(--bar2A), var(--bar2B)); }
+    .tapBar[data-theme="3"]{ background: linear-gradient(180deg, var(--bar3A), var(--bar3B)); }
+    .tapBar[data-theme="2"] .barHeart,
+    .tapBar[data-theme="2"] .barHeart:before,
+    .tapBar[data-theme="2"] .barHeart:after{ background:#f1a8dc; }
+    .tapBar[data-theme="3"] .barHeart,
+    .tapBar[data-theme="3"] .barHeart:before,
+    .tapBar[data-theme="3"] .barHeart:after{ background:#bfb3ff; }
+
+    .revealed{
+      animation: pop .25s ease;
+    }
+    @keyframes pop{
+      from{ transform: scale(.985); filter: brightness(.98); }
+      to{ transform: scale(1); filter: brightness(1); }
+    }
+
+    /* Page 4 */
+    .tiles{
+      width:min(520px, 92%);
+      margin: 10px auto 14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .tile{
+      border-radius: 26px;
+      height: 160px;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(240,234,255,.95));
+      box-shadow:
+        0 14px 36px rgba(0,0,0,.16),
+        inset 0 10px 20px rgba(255,255,255,.9),
+        inset 0 -10px 18px rgba(0,0,0,.06);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+    .tile img{ width: 95px; height:auto; }
+
+    .tapToReveal{
+      width:min(560px, 95%);
+      margin: 10px auto 0;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(245,235,245,.95));
+      box-shadow:
+        0 16px 40px rgba(0,0,0,.18),
+        inset 0 10px 20px rgba(255,255,255,.85),
+        inset 0 -10px 18px rgba(0,0,0,.06);
+      padding: 18px 16px;
+      text-align:center;
+      cursor:pointer;
+      user-select:none;
+      font-weight: 800;
+      color: rgba(90,76,76,.70);
+    }
+
+    .messageCardWrap{
+      width:min(560px, 95%);
+      margin: 14px auto 0;
+      display:none;
+    }
+    .messageCardWrap.show{ display:block; animation: fadeUp .28s ease; }
+    @keyframes fadeUp{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0); }
+    }
+    .messageCard{
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.92));
+      box-shadow:
+        0 18px 46px rgba(0,0,0,.20),
+        inset 0 10px 20px rgba(255,255,255,.9),
+        inset 0 -10px 18px rgba(0,0,0,.06);
+      padding: 20px 18px 18px;
+      position: relative;
+      overflow:hidden;
+    }
+    .floral{
+      position:absolute;
+      width: 170px;
+      height:auto;
+      opacity:.55;
+      pointer-events:none;
+      filter: blur(.1px);
+    }
+    .floral.tl{ left:-10px; top:-12px; transform: rotate(-8deg); }
+    .floral.br{ right:-12px; bottom:-10px; transform: rotate(6deg); }
+
+    .msgTitle{
+      font-family: "Dancing Script", cursive;
+      font-weight: 700;
+      font-size: clamp(38px, 5vw, 56px);
+      margin: 6px 0 10px;
+      text-align:center;
+    }
+    .msgBody{
+      margin:0;
+      font-size: 16px;
+      line-height: 1.55;
+      color: rgba(90,76,76,.78);
+      text-align:center;
+      padding: 0 6px 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .heart{ animation:none; display:none; }
+      *{ scroll-behavior:auto !important; transition:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="heartsLayer" aria-hidden="true"></div>
+
+  <section class="screen active" id="p1">
+    <div class="pillow">
+      <div class="inner">
+        <div class="gifPanel">
+          <span class="miniHeart left"></span>
+          <span class="miniHeart right"></span>
+          <img class="gif" alt="BubuDudu" src="https://media1.tenor.com/m/HZUBkWHDf4sAAAAd/tkthao219-bubududu.gif" />
+        </div>
+
+        <div class="scriptMid" style="text-align:center;">Hey Cutiepie</div>
+        <p class="bodyText">Can we talk for a moment? There's something important I want to tell you.</p>
+
+        <div class="btnRow">
+          <button class="pillBtn" data-next="p2">Continue <span class="icon">♥</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="p2">
+    <div class="pillow">
+      <div class="inner">
+        <div class="gifPanel" style="background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(220, 210, 255, .92));">
+          <span class="miniHeart left"></span>
+          <span class="miniHeart right"></span>
+          <img class="gif" alt="BubuDudu" src="https://media1.tenor.com/m/KHUIdmbrCe4AAAAd/tkthao219-bubududu.gif" />
+        </div>
+
+        <p class="bodyText" style="font-size:clamp(18px,2.8vw,22px); margin-top:6px;">
+          I know I hurt you... and I've been feeling bad about it.
+        </p>
+
+        <div class="btnRow">
+          <button class="pillBtn" data-next="p3">Next <span class="icon">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="p3">
+    <div class="pillow">
+      <div class="inner">
+        <div class="scriptTitle" style="text-align:center;">Little things I want to tell you...</div>
+        <div class="hint">Tap each one</div>
+
+        <div class="tapBar" data-theme="1">
+          <div class="barHeart" aria-hidden="true"></div>
+          <button type="button" data-msg="I messed up... and I'm really sorry for that.">Tap</button>
+        </div>
+
+        <div class="tapBar" data-theme="2">
+          <div class="barHeart" aria-hidden="true"></div>
+          <button type="button" data-msg="I promise I'll be better for you.">Tap</button>
+        </div>
+
+        <div class="tapBar" data-theme="3">
+          <div class="barHeart" aria-hidden="true"></div>
+          <button type="button" data-msg="Please forgive me... You mean so much to me.">Tap</button>
+        </div>
+
+        <div class="btnRow" style="margin-top: 6px;">
+          <button class="pillBtn" data-next="p4">My message <span class="icon">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="p4">
+    <div class="pillow">
+      <div class="inner">
+        <div class="scriptTitle" style="text-align:center;">From my heart...</div>
+
+        <div class="tiles" aria-label="BubuDudu tiles">
+          <div class="tile">
+            <img alt="BubuDudu holding heart" src="https://media.tenor.com/m9XCWCOJacgAAAAj/tkthao219-bubududu.gif">
+          </div>
+          <div class="tile">
+            <img alt="BubuDudu holding heart" src="https://media1.tenor.com/m/HZUBkWHDf4sAAAAd/tkthao219-bubududu.gif">
+          </div>
+        </div>
+
+        <div class="tapToReveal" id="revealBtn">↓ Tap to see message ↓</div>
+
+        <div class="messageCardWrap" id="messageWrap">
+          <div class="messageCard">
+            <svg class="floral tl" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="petal" x1="0" x2="1">
+                  <stop offset="0" stop-color="#f6c4d3"/>
+                  <stop offset="1" stop-color="#f2a9bf"/>
+                </linearGradient>
+                <linearGradient id="leaf" x1="0" x2="1">
+                  <stop offset="0" stop-color="#b9d9c7"/>
+                  <stop offset="1" stop-color="#8cc4a9"/>
+                </linearGradient>
+              </defs>
+              <g opacity=".95">
+                <circle cx="46" cy="44" r="24" fill="url(#petal)"/>
+                <circle cx="72" cy="42" r="20" fill="url(#petal)" opacity=".9"/>
+                <circle cx="56" cy="70" r="18" fill="url(#petal)" opacity=".85"/>
+                <path d="M18 120 C40 90, 68 92, 92 120" fill="none" stroke="#9b7a83" stroke-width="3" stroke-linecap="round"/>
+                <path d="M56 122 C40 132, 30 148, 28 164" fill="none" stroke="url(#leaf)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M78 122 C96 132, 106 148, 108 164" fill="none" stroke="url(#leaf)" stroke-width="8" stroke-linecap="round"/>
+              </g>
+            </svg>
+
+            <svg class="floral br" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="petal2" x1="0" x2="1">
+                  <stop offset="0" stop-color="#f6c4d3"/>
+                  <stop offset="1" stop-color="#f2a9bf"/>
+                </linearGradient>
+                <linearGradient id="leaf2" x1="0" x2="1">
+                  <stop offset="0" stop-color="#b9d9c7"/>
+                  <stop offset="1" stop-color="#8cc4a9"/>
+                </linearGradient>
+              </defs>
+              <g opacity=".95">
+                <circle cx="170" cy="130" r="24" fill="url(#petal2)"/>
+                <circle cx="144" cy="132" r="20" fill="url(#petal2)" opacity=".9"/>
+                <circle cx="160" cy="104" r="18" fill="url(#petal2)" opacity=".85"/>
+                <path d="M202 54 C180 84, 152 82, 128 54" fill="none" stroke="#9b7a83" stroke-width="3" stroke-linecap="round"/>
+                <path d="M164 52 C180 42, 190 26, 192 10" fill="none" stroke="url(#leaf2)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M142 52 C124 42, 114 26, 112 10" fill="none" stroke="url(#leaf2)" stroke-width="8" stroke-linecap="round"/>
+              </g>
+            </svg>
+
+            <div class="msgTitle">I'm Sorry</div>
+            <p class="msgBody">
+              For hurting you and making you feel upset, I'm truly sorry. I never wanted to be the reason behind your tears or your silence.
+              You matter to me more than I always manage to show, and I hate that I let you down. I promise to grow, to listen, and to be better
+              for you every single day. Thank you for staying, for caring, and for being you. I'm really trying... and I hope you can forgive me.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const heartsLayer = document.getElementById("heartsLayer");
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "heart";
+      const emoji = Math.random() < 0.34 ? "💗" : (Math.random() < 0.5 ? "💖" : "💜");
+      el.textContent = emoji;
+
+      const x = rand(0, window.innerWidth);
+      const drift = rand(-90, 90);
+      const rise = rand(620, 980);
+      const dur = rand(5.5, 8.2);
+      const scale = rand(0.7, 1.25);
+      const rot = rand(-18, 18);
+
+      el.style.left = x + "px";
+      el.style.setProperty("--x", "0px");
+      el.style.setProperty("--drift", drift + "px");
+      el.style.setProperty("--rise", rise + "px");
+      el.style.setProperty("--dur", dur + "s");
+      el.style.setProperty("--scale", scale);
+      el.style.setProperty("--rot", rot + "deg");
+
+      heartsLayer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 300);
+    }
+
+    setInterval(() => {
+      spawnHeart();
+      if (Math.random() < 0.35) spawnHeart();
+    }, 700);
+
+    function show(id){
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const el = document.getElementById(id);
+      if (el) el.classList.add("active");
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+
+    document.querySelectorAll("[data-next]").forEach(btn => {
+      btn.addEventListener("click", () => show(btn.getAttribute("data-next")));
+    });
+
+    document.querySelectorAll(".tapBar button").forEach((b) => {
+      const msg = b.getAttribute("data-msg") || "";
+      b.textContent = "Tap";
+      b.addEventListener("click", () => {
+        b.textContent = msg;
+        b.parentElement.classList.add("revealed");
+        setTimeout(() => b.parentElement.classList.remove("revealed"), 260);
+      }, { passive: true });
+    });
+
+    const revealBtn = document.getElementById("revealBtn");
+    const messageWrap = document.getElementById("messageWrap");
+
+    revealBtn.addEventListener("click", () => {
+      const isOpen = messageWrap.classList.toggle("show");
+      revealBtn.textContent = isOpen ? "↑ Tap to hide message ↑" : "↓ Tap to see message ↓";
+    });
+
+    show("p1");
+  </script>
+</body>
+</html>
